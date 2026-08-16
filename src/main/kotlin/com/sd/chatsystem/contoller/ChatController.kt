@@ -15,7 +15,7 @@ import org.springframework.stereotype.Controller
 class ChatController(val userService: UserService, val messageTemplate: SimpMessagingTemplate) {
 
     @MessageMapping("/chat.send")
-    @SendTo("/topic/chat")
+    @SendTo("/topic/public")
     fun sendMessage(@Payload message: ChatMessage): ChatMessage = message
 
     @MessageMapping("/chat.join")
@@ -28,16 +28,4 @@ class ChatController(val userService: UserService, val messageTemplate: SimpMess
         }
         return message.copy(type = ChatMessage.MessageType.JOIN)
     }
-
-    @MessageMapping("/chat.private")
-    fun privateChat(@Payload message: ChatMessage): ChatMessage {
-        val to = message.recipient?.takeIf { it.isNotBlank() }
-            ?: throw IllegalArgumentException("Recipient is required for private messages")
-        messageTemplate.convertAndSendToUser(to, "/queue/messages", message)
-        return message
-    }
-    @MessageExceptionHandler
-    @SendToUser("/queue/errors")
-    fun handleException(ex: IllegalArgumentException): String = ex.message ?: "Error"
-
 }

@@ -19,7 +19,6 @@
         const sock = new SockJS('/ws');
         stomp = Stomp.over(sock);
         stomp.connect({}, () => {
-            stomp.subscribe('/topic/chat', m => log(JSON.parse(m.body)));
             stomp.subscribe('/topic/public', m => log(JSON.parse(m.body)));
             stomp.send('/app/chat.join', {}, JSON.stringify({ sender: user.value, type: 'JOIN' }));
         });
