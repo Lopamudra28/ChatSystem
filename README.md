@@ -1,5 +1,7 @@
-### Chat System
+Chat System
 ---
+Run: ./gradlew bootRun
+http://localhost:8080/index.html in multiple browsers.
 
 ## Q1: Your current design uses `enableSimpleBroker`. What happens when you scale to multiple servers?
 
