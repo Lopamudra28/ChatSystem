@@ -3,6 +3,8 @@ Chat System
 Run: ./gradlew bootRun
 http://localhost:8080/index.html in multiple browsers.
 
+Questions:
+
 ## Q1: Your current design uses `enableSimpleBroker`. What happens when you scale to multiple servers?
 
 **A:** The simple broker is in-memory and local to a single JVM. If Alice's socket is on Server A and Bob's is on Server B, a message published on Server A's broker never reaches Bob. I'd replace it with `enableStompBrokerRelay` pointing to a real broker like RabbitMQ, or build a relay using **Kafka/Redis Pub-Sub**: every server subscribes to a shared channel, and when a message arrives, each server checks if the target user's socket is local and delivers it if so.
@@ -173,11 +175,3 @@ I haven't implemented either yet — my current prototype trusts the payload's `
 **A:** It's a hook into the messaging pipeline (`preSend`, `postSend`, etc.) that runs before/after every STOMP frame is processed — analogous to a servlet filter for HTTP. I'd use one to intercept the `CONNECT` frame, extract and validate a JWT, and attach a real `Principal` to the session so `convertAndSendToUser` and my `@MessageMapping` methods can trust the identity instead of the payload.
 
 ---
-
-## Honest self-assessment framing for the interview
-
-If asked "have you worked with STOMP before," the honest and still-strong answer is:
-
-> "I built a small prototype today using Spring's STOMP support — implemented broadcast messaging, per-user private messaging via `convertAndSendToUser`, and session-based join/leave tracking. I know the current in-memory broker doesn't scale past one instance, and I haven't wired in real authentication yet, but I understand where the auth hook (`ChannelInterceptor` on `CONNECT`) and the scaling fix (`enableStompBrokerRelay` or a Kafka/Redis relay) would go."
-
-That shows genuine hands-on exploration plus awareness of the gaps — which is a much stronger signal than reciting theory you haven't touched.
